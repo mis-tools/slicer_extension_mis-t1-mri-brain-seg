@@ -340,8 +340,36 @@ class MIS_T1_MRI_BRAIN_SEGMENTATION_MODULELogic(ScriptedLoadableModuleLogic):
         # Load output into Slicer
         # outputVolume = slicer.util.loadVolume(output_file)
         # loaded as segmentation on top of/together with original
-        outputVolume = slicer.util.loadSegmentation(output_file)
-        # TODO: use more sefisticated loadLabelVolume to load as labelmap
+        # outputVolume = slicer.util.loadSegmentation(output_file)
+        #
+        # use more sefisticated loadLabelVolume to load as labelmap
+
+        # Load NIfTI as labelmap volume
+        labelmapVolume = slicer.util.loadLabelVolume(
+            output_file
+        )
+
+        # Create segmentation node
+        segmentationNode = slicer.mrmlScene.AddNewNodeByClass(
+            "vtkMRMLSegmentationNode",
+            "MySegmentation"
+        )
+
+        # convert labelmapVolume from float to int to avoid warning
+        import numpy as np
+        maskArray = slicer.util.arrayFromVolume(labelmapVolume)
+        slicer.util.updateVolumeFromArray(
+            labelmapVolume,
+            maskArray.astype(np.uint8)
+        )
+
+        # Import labelmap into segmentation
+        slicer.modules.segmentations.logic().ImportLabelmapToSegmentationNode(
+            labelmapVolume,
+            segmentationNode
+        )
+        # Optional: create 3D surface
+        segmentationNode.CreateClosedSurfaceRepresentation()
 
         '''
         # Compute the thresholded output volume using the "Threshold Scalar Volume" CLI module
