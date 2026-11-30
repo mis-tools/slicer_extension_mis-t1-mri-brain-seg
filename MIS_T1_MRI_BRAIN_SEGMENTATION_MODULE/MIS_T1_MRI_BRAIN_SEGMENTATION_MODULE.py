@@ -120,10 +120,10 @@ class MIS_T1_MRI_BRAIN_SEGMENTATION_MODULEParameterNode:
     """
 
     inputVolume: vtkMRMLScalarVolumeNode
-    imageThreshold: Annotated[float, WithinRange(-100, 500)] = 100
-    invertThreshold: bool = False
+    # imageThreshold: Annotated[float, WithinRange(-100, 500)] = 100
+    # invertThreshold: bool = False
     thresholdedVolume: vtkMRMLScalarVolumeNode
-    invertedVolume: vtkMRMLScalarVolumeNode
+    # invertedVolume: vtkMRMLScalarVolumeNode
 
 
 #
@@ -255,14 +255,16 @@ class MIS_T1_MRI_BRAIN_SEGMENTATION_MODULEWidget(ScriptedLoadableModuleWidget, V
         with slicer.util.tryWithErrorDisplay(_("Failed to compute results."), waitCursor=True):
             # Compute output
             self.logic.process(self.ui.inputSelector.currentNode(), self.ui.outputSelector.currentNode(),
-                               self.ui.imageThresholdSliderWidget.value, self.ui.invertOutputCheckBox.checked)
+                               300.0, False)
 
+            '''
             # Compute inverted output (if needed)
             if self.ui.invertedOutputSelector.currentNode():
                 # If additional output volume is selected then result with inverted threshold is written there
                 self.logic.process(self.ui.inputSelector.currentNode(), self.ui.invertedOutputSelector.currentNode(),
                                    self.ui.imageThresholdSliderWidget.value, not self.ui.invertOutputCheckBox.checked, showResult=False)
 
+            '''
 
 #
 # MIS_T1_MRI_BRAIN_SEGMENTATION_MODULELogic
