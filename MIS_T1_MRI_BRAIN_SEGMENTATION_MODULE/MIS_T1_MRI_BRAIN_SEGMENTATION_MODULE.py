@@ -312,6 +312,38 @@ class MIS_T1_MRI_BRAIN_SEGMENTATION_MODULELogic(ScriptedLoadableModuleLogic):
         startTime = time.time()
         logging.info("Processing started")
 
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=slicer.app.temporaryPath) as tempDir:
+            outdir = tempDir
+        # TODO: have gui way to specify output dir
+        logging.info("outdir: " + outdir)
+
+        input_file = os.path.join(outdir, "input_file.nii.gz")
+        slicer.util.saveNode(inputVolume, input_file)
+
+        c3d = "/usr/bin/c3d"
+        output_file = os.path.join(outdir, "output_file.nii.gz")
+        cmd = c3d + " " + input_file + " -threshold 0 300 0 1 -o " + output_file
+
+        # Execute external program
+        import subprocess
+        result = subprocess.run(
+            cmd.split(),
+            env=slicer.util.startupEnvironment(),
+            capture_output=True,
+            text=True
+        )
+        if result.returncode != 0:
+            raise RuntimeError(result.stderr)
+        # TODO: future: make async and integrated progress
+
+        # Load output into Slicer
+        # outputVolume = slicer.util.loadVolume(output_file)
+        # loaded as segmentation on top of/together with original
+        outputVolume = slicer.util.loadSegmentation(output_file)
+        # TODO: use more sefisticated loadLabelVolume to load as labelmap
+
+        '''
         # Compute the thresholded output volume using the "Threshold Scalar Volume" CLI module
         cliParams = {
             "InputVolume": inputVolume.GetID(),
@@ -322,6 +354,7 @@ class MIS_T1_MRI_BRAIN_SEGMENTATION_MODULELogic(ScriptedLoadableModuleLogic):
         cliNode = slicer.cli.run(slicer.modules.thresholdscalarvolume, None, cliParams, wait_for_completion=True, update_display=showResult)
         # We don't need the CLI module node anymore, remove it to not clutter the scene with it
         slicer.mrmlScene.RemoveNode(cliNode)
+        '''
 
         stopTime = time.time()
         logging.info(f"Processing completed in {stopTime-startTime:.2f} seconds")
